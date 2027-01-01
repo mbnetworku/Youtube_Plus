@@ -23,6 +23,8 @@ final class SavedFile {
     final File picture;
     /** True when the user has chosen the picture, and true when YouTube's picture is there too. */
     final boolean ownPicture, hasFirstPicture;
+    /** True when the user took it out of the app's list. The file itself is still on the phone. */
+    final boolean hidden;
 
     /** Puts together what Android knows of the file and what the app has noted about it. */
     SavedFile(String key, Uri uri, String name, String type, long size, long date, long length, String channel, String quality, JSONObject notes, File pictures) {
@@ -40,6 +42,7 @@ final class SavedFile {
         this.quality = notes.optString("quality", quality == null ? "" : quality);
         videoId = notes.optString("video");
         ownPicture = notes.optBoolean("own");
+        hidden = notes.optBoolean("hidden");
         File first = new File(pictures, notes.optString("picture", "none")), own = own(first);
         hasFirstPicture = first.isFile();
         picture = ownPicture && own.isFile() ? own : hasFirstPicture ? first : null;

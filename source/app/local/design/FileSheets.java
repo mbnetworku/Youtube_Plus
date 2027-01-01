@@ -23,9 +23,13 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import app.morphe.extension.shared.patches.SaveOffer;
 import app.morphe.extension.shared.theme.ThemeUtils;
 import app.morphe.extension.shared.ui.CustomDialog;
 import app.morphe.extension.shared.ui.SheetBottomDialog;
@@ -70,7 +74,7 @@ final class FileSheets {
             if (!SavedFiles.openElsewhere(screen, file)) tell(screen, "The phone has no other app for this file.");
         });
         if (!file.videoId.isEmpty()) add(list, window, "yt_outline_experimental_link_black_24", "Watch on YouTube", () -> watch(screen, file));
-        add(list, window, "yt_outline_experimental_trash_can_black_24", "Delete from the phone", () -> delete(screen, file));
+        add(list, window, "yt_outline_experimental_trash_can_black_24", "Delete", () -> delete(screen, Collections.singletonList(file)));
         SheetBottomDialog.addScrollableContent(sheet, list);
         window[0] = open(screen, sheet);
     }
@@ -82,6 +86,32 @@ final class FileSheets {
             window[0].dismiss();
             action.run();
         }));
+    }
+
+    /** The same with a second, smaller line below the name that explains it. */
+    private static void choice(Screen screen, LinearLayout list, SheetBottomDialog.SlideDialog[] window, String icon, String name, String detail, Runnable action) {
+        LinearLayout row = new LinearLayout(screen);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.setPadding(screen.dp(14), screen.dp(10), screen.dp(14), screen.dp(10));
+        android.util.TypedValue press = new android.util.TypedValue();
+        screen.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, press, true);
+        row.setBackgroundResource(press.resourceId);
+        ImageView picture = new ImageView(screen);
+        picture.setImageDrawable(Screen.icon(screen, icon, ThemeUtils.getDialogTextColor()));
+        row.addView(picture, new LinearLayout.LayoutParams(screen.dp(24), screen.dp(24)));
+        LinearLayout words = new LinearLayout(screen);
+        words.setOrientation(LinearLayout.VERTICAL);
+        words.addView(screen.text(name, 16, ThemeUtils.getDialogTextColor(), false));
+        words.addView(screen.text(detail, 13, ThemeUtils.getDialogSecondaryTextColor(), false));
+        LinearLayout.LayoutParams beside = new LinearLayout.LayoutParams(0, -2, 1);
+        beside.setMarginStart(screen.dp(18));
+        row.addView(words, beside);
+        row.setContentDescription(name);
+        row.setOnClickListener(view -> {
+            window[0].dismiss();
+            action.run();
+        });
+        list.addView(row, new LinearLayout.LayoutParams(-1, -2));
     }
 
     /** The head of the sheet: the picture, the title, and all facts about the file. */
@@ -171,21 +201,62 @@ final class FileSheets {
         });
     }
 
-    /** Asks before a file is deleted. */
-    private static void delete(Screen screen, SavedFile file) {
-        LinearLayout sheet = small(screen, "Delete this file?");
-        say(screen, sheet, file.title + "\n" + file.facts() + "\n\nIt is removed from your phone. You can download it again.");
+    /** Asks from where one or more files are deleted: only out of this app, or from the phone too. */
+    static void delete(Screen screen, List<SavedFile> files) {
+        boolean one = files.size() == 1;
+        long size = 0;
+        for (SavedFile file : files) size += file.size;
+        LinearLayout sheet = small(screen, one ? "Delete this file?" : "Delete " + files.size() + " files?");
+        say(screen, sheet, one ? files.get(0).title + "\n" + files.get(0).facts() : SaveOffer.megabytes(size) + " together");
+        LinearLayout list = new LinearLayout(screen);
+        list.setOrientation(LinearLayout.VERTICAL);
         SheetBottomDialog.SlideDialog[] window = new SheetBottomDialog.SlideDialog[1];
-        Button keep = CustomDialog.createButton(screen, "Keep it", () -> window[0].dismiss());
-        Button delete = CustomDialog.createAccentButton(screen, "Delete", () -> {
-            window[0].dismiss();
-            change(screen, file, () -> {
-                SavedFiles.delete(screen.getApplicationContext(), file);
-                return null;
+        choice(screen, list, window, "yt_outline_experimental_eye_slash_black_24", "Only from YouTube Plus", one ? "The file stays on the phone" : "The files stay on the phone", () -> remove(screen, files, false));
+        choice(screen, list, window, "yt_outline_experimental_trash_can_black_24", "From the phone too", "Frees " + SaveOffer.megabytes(size) + ". It cannot be undone.", () -> remove(screen, files, true));
+        sheet.addView(list);
+        put(screen, sheet, CustomDialog.createButtonRow(screen, CustomDialog.createButton(screen, one ? "Keep it" : "Keep them", () -> window[0].dismiss())), 8, 14);
+        window[0] = open(screen, sheet);
+    }
+
+    /** Removes files one after the other in the background, then shows the list as it is. What did not work is told once. */
+    private static void remove(Screen screen, List<SavedFile> files, boolean fromPhone) {
+        Context context = screen.getApplicationContext();
+        for (SavedFile file : files) Playback.letGo(file);
+        WORKER.execute(() -> {
+            List<SavedFile> stayed = new ArrayList<>();
+            String words = null;
+            for (SavedFile file : files) {
+                try {
+                    if (fromPhone) SavedFiles.delete(context, file);
+                    else SavedFiles.hide(context, file, true);
+                } catch (SavedFiles.Problem e) {
+                    stayed.add(file);
+                    words = e.getMessage();
+                }
+            }
+            String problem = stayed.size() > 1 ? stayed.size() + " files could not be deleted. You can delete them in the phone's own Files app." : words;
+            MAIN.post(() -> {
+                for (SavedFile file : files) Playback.takeBack(file, stayed.contains(file) ? file : null);
+                if (screen.isDestroyed()) return;
+                screen.changed(files.size() == 1 && !stayed.isEmpty() ? stayed.get(0) : null);
+                if (problem != null && !screen.isFinishing()) tell(screen, problem);
             });
         });
-        put(screen, sheet, CustomDialog.createButtonRow(screen, keep, delete), 0, 14);
-        window[0] = open(screen, sheet);
+    }
+
+    /** Puts all hidden files back into the app's list. */
+    static void showAgain(Screen screen, List<SavedFile> files) {
+        Context context = screen.getApplicationContext();
+        WORKER.execute(() -> {
+            try {
+                for (SavedFile file : files) SavedFiles.hide(context, file, false);
+            } catch (SavedFiles.Problem e) {
+                Log.w(Setup.TAG, "a file stays hidden", e);
+            }
+            MAIN.post(() -> {
+                if (!screen.isDestroyed()) screen.changed(null);
+            });
+        });
     }
 
     /** Lets the user write another name. */

@@ -89,7 +89,7 @@ public final class SavedPlayer extends Screen implements Playback.Watcher, Textu
             List<SavedFile> files = SavedFiles.all(context), same = new ArrayList<>();
             SavedFile found = null;
             for (SavedFile file : files) if (file.key.equals(wanted)) found = file;
-            for (SavedFile file : files) if (found != null && file.isSound() == found.isSound()) same.add(file);
+            for (SavedFile file : files) if (found != null && file.isSound() == found.isSound() && (!file.hidden || file == found)) same.add(file);
             int place = same.indexOf(found);
             main.post(() -> {
                 if (isDestroyed()) return;

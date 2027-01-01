@@ -20,7 +20,9 @@ import android.widget.TextView;
 import com.google.protobuf.MessageLite;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import app.morphe.extension.shared.innertube.GuideResponseOuterClass;
 import app.morphe.extension.shared.patches.SaveJob;
@@ -34,19 +36,25 @@ import app.morphe.extension.youtube.patches.CommandRouterPatch;
 public final class DownloadsPage extends Screen {
     private static final int LOOK_EVERY_MS = 300, SUM_EVERY = 5;
     private static final int ALL = 0, VIDEOS = 1;
+    private static final String BACK = "yt_outline_experimental_arrow_left_black_24";
     /** What opens a page is short. Longer commands of YouTube are something else. */
     private static final int BIGGEST_COMMAND = 4000;
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Runnable look = this::look;
-    /** The lines of the list: a heading is a String, a download is a SaveJob, a saved file is a SavedFile. */
+    /** The lines of the list: a heading is a String, a download is a SaveJob, a saved file is a SavedFile, and the last one may be the list of hidden files. */
     private final List<Object> lines = new ArrayList<>();
     private final Lines adapter = new Lines();
     /** Null until the phone has given the list. */
     private List<SavedFile> files;
+    /** Files that the user took out of this list. They are still on the phone. */
+    private final List<SavedFile> hidden = new ArrayList<>();
+    /** The keys of the chosen files, or null when the user is not choosing. */
+    private Set<String> chosen;
     private int shown = ALL, looks;
     private LinearLayout head;
-    private TextView sum;
+    private TextView name, sum;
+    private ImageView back, choose, all, delete;
     private ListView list;
     private View nothing;
     private PlayingBar playing;
@@ -92,16 +100,19 @@ public final class DownloadsPage extends Screen {
         head.setOrientation(LinearLayout.VERTICAL);
         LinearLayout top = new LinearLayout(this);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        top.addView(button("yt_outline_experimental_arrow_left_black_24", ink, "Back", this::finish), new LinearLayout.LayoutParams(dp(48), dp(48)));
+        top.addView(back = button(BACK, ink, "Back", this::goBack), new LinearLayout.LayoutParams(dp(48), dp(48)));
         LinearLayout names = new LinearLayout(this);
         names.setOrientation(LinearLayout.VERTICAL);
-        names.addView(text("Downloads", 20, ink, true));
+        names.addView(name = text("Downloads", 20, ink, true));
         names.addView(sum = lines(text("", 13, grey, false), 1));
         LinearLayout.LayoutParams beside = new LinearLayout.LayoutParams(0, -2, 1);
-        beside.setMargins(dp(8), dp(6), dp(16), dp(6));
+        beside.setMargins(dp(8), dp(6), dp(8), dp(6));
         top.addView(names, beside);
+        top.addView(choose = button("yt_outline_experimental_check_circle_black_24", ink, "Select files", () -> choose(null)), new LinearLayout.LayoutParams(dp(48), dp(48)));
+        top.addView(all = button("yt_outline_experimental_check_done_black_24", ink, "Select all", this::chooseAll), new LinearLayout.LayoutParams(dp(48), dp(48)));
+        top.addView(delete = button("yt_outline_experimental_trash_can_black_24", ink, "Delete the chosen files", this::deleteChosen), new LinearLayout.LayoutParams(dp(48), dp(48)));
         LinearLayout.LayoutParams first = new LinearLayout.LayoutParams(-1, -2);
-        first.setMarginStart(dp(4));
+        first.setMargins(dp(4), 0, dp(4), 0);
         head.addView(top, first);
         LinearLayout.LayoutParams second = new LinearLayout.LayoutParams(-1, dp(44));
         second.setMargins(dp(16), dp(6), dp(16), dp(8));
@@ -120,11 +131,14 @@ public final class DownloadsPage extends Screen {
         list.setVerticalScrollBarEnabled(false);
         list.setAdapter(adapter);
         list.setOnItemClickListener((parent, view, place, id) -> {
-            if (lines.get(place) instanceof SavedFile) startActivity(SavedPlayer.intent(this, ((SavedFile) lines.get(place)).uri));
+            Object line = lines.get(place);
+            if (line == hidden) FileSheets.showAgain(this, new ArrayList<>(hidden));
+            else if (line instanceof SavedFile && chosen != null) choose((SavedFile) line);
+            else if (line instanceof SavedFile) startActivity(SavedPlayer.intent(this, ((SavedFile) line).uri));
         });
         list.setOnItemLongClickListener((parent, view, place, id) -> {
             if (!(lines.get(place) instanceof SavedFile)) return false;
-            FileSheets.more(this, (SavedFile) lines.get(place));
+            choose((SavedFile) lines.get(place));
             return true;
         });
         rest.addView(list);
@@ -139,6 +153,61 @@ public final class DownloadsPage extends Screen {
         rest.addView(playing, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
         page.addView(rest, new LinearLayout.LayoutParams(-1, 0, 1));
         root.addView(page);
+        showHead();
+    }
+
+    /** Begins choosing, or chooses this file, or takes it out again. */
+    private void choose(SavedFile file) {
+        if (chosen == null) chosen = new HashSet<>();
+        if (file != null && !chosen.remove(file.key)) chosen.add(file.key);
+        showHead();
+        adapter.notifyDataSetChanged();
+    }
+
+    /** Chooses every file of the list that is seen, or none when all were chosen. */
+    private void chooseAll() {
+        Set<String> keys = new HashSet<>();
+        for (Object line : lines) if (line instanceof SavedFile) keys.add(((SavedFile) line).key);
+        if (chosen.containsAll(keys)) chosen.removeAll(keys);
+        else chosen.addAll(keys);
+        showHead();
+        adapter.notifyDataSetChanged();
+    }
+
+    /** Asks from where the chosen files are deleted. */
+    private void deleteChosen() {
+        List<SavedFile> wanted = new ArrayList<>();
+        for (SavedFile file : files) if (chosen.contains(file.key)) wanted.add(file);
+        if (!wanted.isEmpty()) FileSheets.delete(this, wanted);
+    }
+
+    /** Ends the choosing first, then leaves the page. */
+    private void goBack() {
+        if (chosen == null) {
+            finish();
+            return;
+        }
+        chosen = null;
+        showHead();
+        adapter.notifyDataSetChanged();
+    }
+
+    /** The phone's own way back does the same. */
+    @Override public void onBackPressed() {
+        goBack();
+    }
+
+    /** The top line: the name of the page, or how many files are chosen and what can be done with them. */
+    private void showHead() {
+        boolean choosing = chosen != null, some = choosing && !chosen.isEmpty();
+        back.setImageDrawable(icon(this, choosing ? "yt_outline_experimental_x_black_24" : BACK, ink));
+        back.setContentDescription(choosing ? "Stop choosing" : "Back");
+        name.setText(!choosing ? "Downloads" : some ? chosen.size() + " selected" : "Select files");
+        choose.setVisibility(!choosing && files != null && !files.isEmpty() ? View.VISIBLE : View.GONE);
+        all.setVisibility(choosing ? View.VISIBLE : View.GONE);
+        delete.setVisibility(choosing ? View.VISIBLE : View.GONE);
+        delete.setEnabled(some);
+        delete.setAlpha(some ? 1 : 0.35f);
     }
 
     /** What is seen when no file is saved yet. */
@@ -193,6 +262,7 @@ public final class DownloadsPage extends Screen {
 
     /** A file was changed or deleted in a sheet. */
     @Override void changed(SavedFile file) {
+        chosen = null;
         load();
     }
 
@@ -203,7 +273,13 @@ public final class DownloadsPage extends Screen {
             List<SavedFile> found = SavedFiles.all(context);
             main.post(() -> {
                 if (isDestroyed()) return;
-                files = found;
+                files = new ArrayList<>();
+                hidden.clear();
+                Set<String> there = new HashSet<>();
+                for (SavedFile file : found) (file.hidden ? hidden : files).add(file);
+                for (SavedFile file : files) there.add(file.key);
+                if (chosen != null) chosen.retainAll(there);
+                showHead();
                 showSum();
                 fill();
             });
@@ -255,8 +331,9 @@ public final class DownloadsPage extends Screen {
         // Without downloads above them the files need no heading.
         if (lines.isEmpty()) lines.addAll(wanted);
         else addAll("Saved on this phone", wanted);
-        adapter.notifyDataSetChanged();
         nothing.setVisibility(files != null && lines.isEmpty() ? View.VISIBLE : View.GONE);
+        if (shown == ALL && !hidden.isEmpty()) lines.add(hidden);
+        adapter.notifyDataSetChanged();
     }
 
     /** Adds some lines below a heading. No lines, no heading. */
@@ -283,20 +360,20 @@ public final class DownloadsPage extends Screen {
             return place;
         }
 
-        /** There are three looks: heading, download, file. */
+        /** There are four looks: heading, download, file, hidden files. */
         @Override public int getViewTypeCount() {
-            return 3;
+            return 4;
         }
 
-        /** Which of the three a line has. */
+        /** Which of the four a line has. */
         @Override public int getItemViewType(int place) {
             Object line = lines.get(place);
-            return line instanceof String ? 0 : line instanceof SaveJob ? 1 : 2;
+            return line instanceof String ? 0 : line instanceof SaveJob ? 1 : line == hidden ? 3 : 2;
         }
 
-        /** Only files react to a tap on the whole line. */
+        /** Only files and the last line react to a tap on the whole line. */
         @Override public boolean isEnabled(int place) {
-            return lines.get(place) instanceof SavedFile;
+            return lines.get(place) instanceof SavedFile || lines.get(place) == hidden;
         }
 
         /** Shows a line, in a view that is no longer needed if there is one. */
@@ -317,9 +394,18 @@ public final class DownloadsPage extends Screen {
                 });
                 return card;
             }
+            if (line == hidden) {
+                TextView again = old != null ? (TextView) old : text("", 14, grey, false);
+                again.setText((hidden.size() == 1 ? "1 file is" : hidden.size() + " files are") + " only on the phone · Show again");
+                again.setGravity(Gravity.CENTER);
+                again.setPadding(dp(16), dp(18), dp(16), dp(18));
+                again.setBackground(press(null, 0));
+                return again;
+            }
             SavedFile file = (SavedFile) line;
             FileRow row = old != null ? (FileRow) old : new FileRow(DownloadsPage.this);
-            row.show(file, () -> FileSheets.more(DownloadsPage.this, file));
+            if (chosen != null) row.choose(file, chosen.contains(file.key));
+            else row.show(file, () -> FileSheets.more(DownloadsPage.this, file));
             return row;
         }
     }

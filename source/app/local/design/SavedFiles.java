@@ -133,7 +133,7 @@ public final class SavedFiles {
         if (!half.renameTo(file)) throw new IOException("could not keep " + file);
     }
 
-    /** All saved files that are still there, the newest first. */
+    /** All saved files that are still there, the newest first. Also the hidden ones, which only the phone shows. */
     static List<SavedFile> all(Context context) {
         List<SavedFile> files = new ArrayList<>();
         Set<String> there = new HashSet<>();
@@ -261,6 +261,15 @@ public final class SavedFiles {
         } catch (IOException | RuntimeException e) {
             // Something else is wrong. Better not to say that the file is gone.
             return true;
+        }
+    }
+
+    /** Takes a file out of the app's list, or puts it back. The file itself stays as it is. */
+    static void hide(Context context, SavedFile file, boolean hidden) throws Problem {
+        try {
+            keep(context, file.key, noteWithFacts(context, file).put("hidden", hidden));
+        } catch (JSONException e) {
+            throw new Problem("The list could not be changed.", e);
         }
     }
 

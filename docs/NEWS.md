@@ -1,5 +1,12 @@
 # What is new
 
+## 1.3 – 1 January 2027
+
+- Downloads: select one, several or all files
+- Delete only from the app, or from the phone too
+- App icon: YouTube, YouTube with plus, and the classic ones of 2017, 2012 and 2007
+- The blue icon is gone
+
 ## 1.2 – 1 January 2027
 
 - The app tells you when a newer version is ready: a red dot beside "More" and the line "Update ready"

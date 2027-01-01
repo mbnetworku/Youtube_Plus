@@ -11,6 +11,8 @@ import android.widget.TextView;
 
 /** One saved file in the list: its picture with the length, its title, the channel, the facts, and the button for more. */
 final class FileRow extends LinearLayout {
+    private static final int RED = 0xFFFF0033;
+
     private final Screen screen;
     private final ImageView picture, more, sign;
     private final TextView time, title, channel, facts;
@@ -58,8 +60,20 @@ final class FileRow extends LinearLayout {
         return new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
     }
 
+    /** Shows this file with a circle for choosing it. The list itself hears the tap. */
+    void choose(SavedFile file, boolean chosen) {
+        show(file, null);
+        more.setImageDrawable(Screen.icon(screen, chosen ? "yt_fill_experimental_check_circle_black_24" : "yt_outline_experimental_circle_black_24", chosen ? RED : screen.grey));
+        more.setOnClickListener(null);
+        more.setClickable(false);
+        setBackground(screen.press(chosen ? screen.round(screen.soft, 0) : null, 0));
+        setContentDescription((chosen ? "Chosen, " : "Not chosen, ") + getContentDescription());
+    }
+
     /** Shows this file in the row. */
     void show(SavedFile file, Runnable openMore) {
+        more.setImageDrawable(Screen.icon(screen, "yt_outline_experimental_overflow_vertical_black_24", screen.ink));
+        setBackground(screen.press(null, 0));
         sign.setImageDrawable(Screen.icon(screen, file.isSound() ? "yt_outline_music_black_24" : "yt_outline_experimental_video_black_24", screen.grey));
         Pictures.show(picture, file);
         time.setText(SavedFile.time(file.length));
@@ -70,7 +84,7 @@ final class FileRow extends LinearLayout {
         long now = System.currentTimeMillis();
         CharSequence when = now - file.date < DateUtils.MINUTE_IN_MILLIS ? "Just now" : DateUtils.getRelativeTimeSpanString(file.date, now, DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_ALL);
         facts.setText(file.shortFacts() + " · " + when);
-        more.setOnClickListener(view -> openMore.run());
+        if (openMore != null) more.setOnClickListener(view -> openMore.run());
         setContentDescription(file.title + ", " + file.channel + ", " + facts.getText());
     }
 }

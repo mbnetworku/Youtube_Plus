@@ -44,6 +44,11 @@ abstract class Screen extends Activity {
     /** The file whose new picture the user is choosing at the moment. */
     private String waiting;
 
+    /** Builds the screen again if the app turned out to be white and not dark, or the other way round. */
+    private void checkColours() {
+        if (!isFinishing() && !isDestroyed() && Utils.isDarkModeEnabled() != dark) recreate();
+    }
+
     /** Called when the screen opens: takes over the app's colours and makes an empty page over the whole screen. */
     @Override protected void onCreate(Bundle saved) {
         SharedPreferences own = getSharedPreferences(Setup.OWN_FILE, Context.MODE_PRIVATE);
@@ -54,6 +59,11 @@ abstract class Screen extends Activity {
         else Utils.setIsDarkModeEnabled(dark);
         setTheme(dark ? android.R.style.Theme_DeviceDefault_NoActionBar : android.R.style.Theme_DeviceDefault_Light_NoActionBar);
         super.onCreate(saved);
+        // Opened without the app before it: the app reads its own colour setting a moment later.
+        if (!known) {
+            getWindow().getDecorView().post(this::checkColours);
+            getWindow().getDecorView().postDelayed(this::checkColours, 1000);
+        }
         if (saved != null) waiting = saved.getString(WAITING);
         paper = dark ? Color.BLACK : Color.WHITE;
         ink = dark ? 0xFFF1F1F1 : 0xFF0F0F0F;

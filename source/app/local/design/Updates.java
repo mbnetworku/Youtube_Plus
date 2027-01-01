@@ -19,12 +19,12 @@ import java.util.Scanner;
  */
 public final class Updates {
     /** The version of YouTube Plus itself. publish.ps1 checks that it is the version that is given to people. */
-    public static final String VERSION = "1.2";
+    public static final String VERSION = "1.3";
 
     private static final String NEWEST = "https://raw.githubusercontent.com/mbnetworku/Youtube_Plus/main/version.json";
     /** Opens when the app was built without the file with the address for downloading. */
     private static final String PUBLIC_PAGE = "https://github.com/mbnetworku/Youtube_Plus";
-    /** The file in the app with the address of the page for downloading. */
+    /** The file in the app with the address of the newest app file. */
     private static final String ADDRESS_FILE = "download_page.txt";
     private static final String NAME = "update_version", NEWS = "update_news", LOOKED = "update_looked";
     private static final long PAUSE_MS = 12 * 60 * 60 * 1000L;
@@ -86,7 +86,7 @@ public final class Updates {
         return own(context).getString(NEWS, "");
     }
 
-    /** Opens the page for downloading in the browser. */
+    /** Lets the browser load the newest app file. It is not installed by itself. */
     static void open(Context context) {
         String address = PUBLIC_PAGE;
         try (Scanner text = new Scanner(context.getAssets().open(ADDRESS_FILE), "UTF-8")) {
