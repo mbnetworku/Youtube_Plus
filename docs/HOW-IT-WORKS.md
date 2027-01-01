@@ -27,13 +27,15 @@ YouTube Plus is the YouTube app with some of its code changed and our own code a
 | Google sign-in | `SignInScreen`, `GooglePage`, `Accounts`, `GoogleKeys`, `Safe` |
 | Keeping videos playing | `KeepPlaying`, `Internet` |
 | Telling about a newer version | `Updates` |
+| The light version for 32-bit devices | `Light` |
+| Preparing the code so that the app starts faster | `Faster` |
 | First start and our settings | `FirstDay`, `Setup` |
 
 Each function has a comment that says what it does.
 
 ## From code to an update
 
-1. The scripts in `build` turn the code into `YouTube-Plus.apk` on the owner's PC.
+1. The scripts in `build` turn the code into `YouTube-Plus.apk` and the smaller `YouTube-Plus-32bit.apk` on the owner's PC.
 2. `publish.ps1` checks that the app is signed with the right key.
 3. It sends the code and the app file to the owner's private repository.
 4. It sends the code and the new version number to the public repository.

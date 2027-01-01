@@ -19,7 +19,7 @@ import java.util.Scanner;
  */
 public final class Updates {
     /** The version of YouTube Plus itself. publish.ps1 checks that it is the version that is given to people. */
-    public static final String VERSION = "1.4";
+    public static final String VERSION = "1.5";
 
     private static final String NEWEST = "https://raw.githubusercontent.com/mbnetworku/Youtube_Plus/main/version.json";
     /** Opens when the app was built without the file with the address for downloading. */
@@ -94,6 +94,8 @@ public final class Updates {
         } catch (Exception e) {
             Log.i(Setup.TAG, "no own address for downloading");
         }
+        // Devices with a 32-bit system get the small file that is made for them.
+        if (Light.isOn()) address = address.replace("YouTube-Plus.apk", "YouTube-Plus-32bit.apk");
         context.getApplicationContext().startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(address)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
 

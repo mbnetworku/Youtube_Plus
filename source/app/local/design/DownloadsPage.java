@@ -223,6 +223,7 @@ public final class DownloadsPage extends Screen {
         page.addView(sign, new LinearLayout.LayoutParams(dp(88), dp(88)));
         TextView title = text("Nothing is saved yet", 18, ink, true);
         title.setPadding(0, dp(20), 0, dp(6));
+        title.setGravity(Gravity.CENTER);
         page.addView(title);
         TextView words = text("Open a video and tap Download. You can take it as a video or as an MP3, and you need no account.", 14, grey, false);
         words.setGravity(Gravity.CENTER);

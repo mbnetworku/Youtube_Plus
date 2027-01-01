@@ -27,18 +27,17 @@ import java.util.zip.ZipOutputStream;
  * Makes the app start and move faster on devices where Android has not prepared its code. Android prepares
  * an app that was installed from a file only at night, when the device is charged and nobody uses it. A car
  * radio or a projector never comes to that, so there the app stays as slow as at its first start.
- * The app knows itself which of its code is needed (Android keeps that list). It asks Android once after every
- * install to prepare this code. Newer Android versions do not allow that question: for them the page "More"
+ * The app brings a list of the code that is needed most. It gives this list to Android and asks once after every
+ * install to prepare the code. Newer Android versions do not allow that question: for them the page "More"
  * has a line that installs the same app again together with the list. Nothing is lost by that.
  */
 final class Faster {
     /** In our own file: the install that was already asked for, and the install for which Android said no. */
-    private static final String ASKED = "faster_asked", REFUSED = "faster_refused";
+    private static final String ASKED = "faster_asked", REFUSED = "faster_refused", LIST_THEN = "faster_list";
     /** The start of the app and the first video come first. */
-    private static final long WAIT_MS = 90000, LOOK_EVERY_MS = 30000, MAY_TAKE_MIN = 10;
-    private static final int MOST_LOOKS = 20;
-    /** Prepared code of this app is much bigger than this, and the list of what is needed is never smaller than that. */
-    private static final long PREPARED_BYTES = 8_000_000, LIST_BYTES = 20_000;
+    private static final long WAIT_MS = 45000, MAY_TAKE_MIN = 10;
+    /** Prepared code of this app is much bigger than this. */
+    private static final long PREPARED_BYTES = 8_000_000;
     private static boolean busy, looked;
 
     private Faster() {
@@ -51,16 +50,15 @@ final class Faster {
         looked = true;
         SharedPreferences own = context.getSharedPreferences(Setup.OWN_FILE, Context.MODE_PRIVATE);
         long install = installed(context);
-        if (own.getLong(ASKED, 0) == install || isPrepared(context)) return;
+        // After real use Android's list is longer. Then it is worth asking once more.
+        boolean again = own.getLong(ASKED, 0) == install && own.getLong(REFUSED, 0) != install
+                && own.getLong(LIST_THEN, Long.MAX_VALUE) * 13 / 10 < list(context).length();
+        if (!again && (own.getLong(ASKED, 0) == install || isPrepared(context))) return;
         Thread thread = new Thread(() -> {
             try {
                 Thread.sleep(WAIT_MS);
-                // Android writes its list only after the app was open for a while.
-                for (int i = 0; list(context).length() < LIST_BYTES; i++) {
-                    if (i == MOST_LOOKS) return;
-                    Thread.sleep(LOOK_EVERY_MS);
-                }
-                own.edit().putLong(ASKED, install).commit();
+                if (!again) giveList(context);
+                own.edit().putLong(ASKED, install).putLong(LIST_THEN, again ? Long.MAX_VALUE / 13 : list(context).length()).commit();
                 boolean done = ask(context);
                 if (!done) own.edit().putLong(REFUSED, install).commit();
                 Log.i(Setup.TAG, done ? "the app's code is prepared now" : "Android does not prepare the code when the app asks");
@@ -71,6 +69,30 @@ final class Faster {
         }, "faster");
         thread.setDaemon(true);
         thread.start();
+    }
+
+    /** Our list in the form for this Android version. */
+    private static byte[] ownList(Context context) throws Exception {
+        String name = Build.VERSION.SDK_INT >= 31 ? "art-profile/baseline.prof" : "dexopt/baseline.prof";
+        try (InputStream in = context.getAssets().open(name)) {
+            ByteArrayOutputStream all = new ByteArrayOutputStream();
+            byte[] part = new byte[1 << 14];
+            for (int n; (n = in.read(part)) > 0; ) all.write(part, 0, n);
+            return all.toByteArray();
+        }
+    }
+
+    /** Puts our list where Android 10 and 11 keep the list of this app. Android adds to it what it sees itself. Newer versions do not take the app's question anyway. */
+    private static void giveList(Context context) {
+        if (Build.VERSION.SDK_INT >= 31) return;
+        try {
+            byte[] own = ownList(context);
+            File there = list(context);
+            if (there.length() < own.length) Files.write(there.toPath(), own);
+        } catch (Exception e) {
+            // Then only the list that Android has made itself counts.
+            Log.i(Setup.TAG, "could not give the list to Android: " + e);
+        }
     }
 
     /** Asks Android's own service. True when it did the work. */
@@ -89,7 +111,7 @@ final class Faster {
     /** True when the line on the page "More" can help: the code is not prepared, and Android said no to the app's own question. */
     static boolean canHelp(Context context) {
         SharedPreferences own = context.getSharedPreferences(Setup.OWN_FILE, Context.MODE_PRIVATE);
-        return own.getLong(REFUSED, 0) == installed(context) && !isPrepared(context) && list(context).length() >= LIST_BYTES;
+        return own.getLong(REFUSED, 0) == installed(context) && !isPrepared(context);
     }
 
     /** When the app was installed or updated last. */
@@ -133,7 +155,7 @@ final class Faster {
                         for (int n; (n = in.read(part)) > 0; ) out.write(part, 0, n);
                         session.fsync(out);
                     }
-                    byte[] list = packed(Files.readAllBytes(list(activity).toPath()));
+                    byte[] list = packed(ownList(activity));
                     try (OutputStream out = session.openWrite("base.dm", 0, list.length)) {
                         out.write(list);
                         session.fsync(out);

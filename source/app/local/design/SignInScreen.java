@@ -82,8 +82,9 @@ public class SignInScreen extends Activity {
         if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
         getWindow().setStatusBarColor(Color.TRANSPARENT);
         getWindow().setNavigationBarColor(Color.TRANSPARENT);
-        getWindow().setNavigationBarContrastEnforced(false);
         setContentView(root);
+        // Only now: opening the page sets this back, and Android would lay a white veil behind its buttons.
+        getWindow().setNavigationBarContrastEnforced(false);
         paint(paper);
         if (Build.VERSION.SDK_INT >= 33) NewBack.listen(this);
 

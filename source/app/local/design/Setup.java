@@ -135,6 +135,7 @@ public final class Setup {
             SharedPreferences own = context.getSharedPreferences(OWN_FILE, Context.MODE_PRIVATE);
             SharedPreferences settings = context.getSharedPreferences("morphe_prefs", Context.MODE_PRIVATE);
             if (own.getInt("version", 0) < VERSION) update(settings, own);
+            Light.apply(settings, own);
             BarChoice.apply(settings, own);
             Updates.look(context);
             Faster.look(context);

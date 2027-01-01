@@ -37,9 +37,18 @@ final class MicroG {
     private MicroG() {
     }
 
+    /** True when the MicroG file is inside this app. The app file for 32-bit devices has none: MicroG does not run there. */
+    static boolean isIncluded(Context context) {
+        try (InputStream file = context.getAssets().open(FILE)) {
+            return true;
+        } catch (java.io.IOException e) {
+            return false;
+        }
+    }
+
     /** True when MicroG is missing and can be put in from here. The one inside this app only runs on devices with a 64-bit system. */
     static boolean canBeAdded(Context context) {
-        return isMissing(context) && java.util.Arrays.asList(android.os.Build.SUPPORTED_64_BIT_ABIS).contains("arm64-v8a");
+        return isMissing(context) && isIncluded(context) && java.util.Arrays.asList(android.os.Build.SUPPORTED_64_BIT_ABIS).contains("arm64-v8a");
     }
 
     /** True when MicroG is not on this phone. */

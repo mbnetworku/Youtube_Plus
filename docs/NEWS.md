@@ -1,5 +1,13 @@
 # What is new
 
+## 1.5 – 1 January 2027
+
+- A light app file of its own for 32-bit devices: car radios, projectors and older phones. It is much smaller
+- Less work for 32-bit devices: no moving previews, less glass, and never the heaviest video format (AV1)
+- Home searches its data faster, on all devices
+- The app prepares its code sooner after an install on Android 10 and 11
+- Downloads page: small corrections on wide screens
+
 ## 1.4 – 1 January 2027
 
 - Videos play without signing in: the app never opens the sign-in page by itself

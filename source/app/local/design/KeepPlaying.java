@@ -109,12 +109,13 @@ public final class KeepPlaying {
      * Asked before a muted preview on Home takes its next step. While a video page is open the answer
      * is no: the app has only one player, so the preview would take it away from the video, which then
      * stays black with an empty page. That happened when a video was opened just after the app's start.
+     * On devices with a 32-bit system there are no previews at all: they make scrolling slow.
      */
     public static boolean previewAllowed() {
         String player = PlayerType.getCurrent().name();
         boolean videoPage = player.startsWith("WATCH_WHILE") && !player.contains("MINIMIZED");
         if (videoPage) Log.i(Setup.TAG, "no preview, a video page is open");
-        return !videoPage && DisableAutoFeedRefreshPatch.allowInlinePlayback();
+        return !videoPage && !Light.isOn() && DisableAutoFeedRefreshPatch.allowInlinePlayback();
     }
 
     /** Starts the watch over the open video. Called when one of the app's screens is created. */

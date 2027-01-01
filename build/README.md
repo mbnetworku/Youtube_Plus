@@ -22,8 +22,9 @@ Copy this folder to a place without spaces in its name, unzip `changed-code.zip`
 
 1. `bash build2.sh all` compiles everything and signs the app. It stops with a message when a part has an error.
 2. `bash makelist.sh` puts the speed list in and signs again. This is the file to give away. It also writes the `.dm` file that `..\install-on-phone.ps1` needs.
+3. `bash make32.sh ../YouTube-Plus-32bit.apk` makes the small file for 32-bit devices: without the 64-bit parts and without MicroG.
 
-After any change in the code both steps are needed: the speed list only fits exactly the code it was made for.
+After any change in the code all steps are needed: the speed list only fits exactly the code it was made for.
 
 With `OUT=/some/other/name` in front of a command the finished app goes there instead of `..\YouTube-Plus`.
 

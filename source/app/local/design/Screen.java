@@ -73,13 +73,16 @@ abstract class Screen extends Activity {
         root.setBackgroundColor(paper);
         root.setOnApplyWindowInsetsListener(this::takeRoom);
         if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
+        // On some tablets and car radios the page ends above the navigation bar. What is behind it has the same colour then.
+        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(paper));
         getWindow().setStatusBarColor(Color.TRANSPARENT);
         getWindow().setNavigationBarColor(Color.TRANSPARENT);
-        getWindow().setNavigationBarContrastEnforced(false);
         WindowManager.LayoutParams window = getWindow().getAttributes();
         window.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         getWindow().setAttributes(window);
         setContentView(root);
+        // Only now: opening the page sets this back, and Android would lay a white veil behind its buttons.
+        getWindow().setNavigationBarContrastEnforced(false);
         showSigns(!dark);
     }
 

@@ -67,7 +67,7 @@ public final class SignIn {
     /** Called from the settings: installs the included MicroG. If the phone already has it or a newer one, opens its page on the web. */
     public static void install(Activity activity) {
         if (activity == null) return;
-        activity.startActivity(MicroG.isUpToDate(activity)
+        activity.startActivity(MicroG.isUpToDate(activity) || !MicroG.isIncluded(activity)
                 ? new Intent(Intent.ACTION_VIEW, Uri.parse("https://morphe.software/microg"))
                 : screen(activity, SignInScreen.MICROG));
     }
