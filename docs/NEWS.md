@@ -1,5 +1,11 @@
 # What is new
 
+## 1.4 – 1 January 2027
+
+- Videos play without signing in: the app never opens the sign-in page by itself
+- Faster on car radios, projectors and other 32-bit devices: the app prepares its own code once, in the background
+- On newer Android versions: the line "Make the app faster" on the page More, if it is needed
+
 ## 1.3 – 1 January 2027
 
 - Downloads: select one, several or all files

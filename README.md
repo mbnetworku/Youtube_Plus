@@ -4,7 +4,7 @@
 
 [![Download the code](pictures/download-code.svg)](../../releases/latest/download/YouTube-Plus-code.zip)
 
-**Version 1.3** · Android 10 or newer · phone, tablet, car, projector
+**Version 1.4** · Android 10 or newer · phone, tablet, car, projector
 
 This button gives the newest code as a ZIP file. The finished app is not on this page.
 

@@ -226,6 +226,11 @@ public final class KeepPlaying {
         return "https://www.youtube.com/watch?v=" + id + (seconds > 2 ? "&t=" + seconds + "s" : "");
     }
 
+    /** Starts the app again with the open video, for a change that only counts from the start. Can be called from every thread. */
+    static void startAgainSoon(Context app) {
+        MAIN.post(() -> startAgainWhenInFront(app));
+    }
+
     /** Starts the app again now, or when the user comes back to it if it only plays in the background. */
     private static void startAgainWhenInFront(Context app) {
         String link = openVideo();

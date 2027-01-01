@@ -6,7 +6,6 @@ import android.os.Binder;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.os.Parcel;
-import android.os.SystemClock;
 import android.util.Log;
 
 import com.google.android.gms.auth.TokenData;
@@ -47,11 +46,10 @@ public final class Accounts {
     private static final String CHANNEL_SCOPE = "https://www.googleapis.com/auth/identity.plus.page.impersonation ";
     /** A short key is not used in its last five minutes, and lasts an hour when Google does not say how long. */
     private static final long SPARE_S = 300, HOUR_S = 3600;
-    /** The question to sign in again does not come back sooner than this. */
-    private static final long ASK_AGAIN_AFTER_MS = 60 * 1000;
+    /** With these words Google says that an account itself no longer works, and not only one of its services. */
+    private static final List<String> ENDED = Arrays.asList("BadAuthentication", "NeedsBrowser", "AccountDeleted", "AccountDisabled");
     /** One lock for each short key: whoever asks for the same key at the same time waits for the first answer. */
     private static final Map<String, Object> LOCKS = new HashMap<>();
-    private static long askedToRepair = -ASK_AGAIN_AFTER_MS;
     private static Context app;
 
     private Accounts() {
@@ -205,6 +203,7 @@ public final class Accounts {
     private static Account[] with(Context context, String[] features) {
         List<Account> found = new ArrayList<>();
         for (JSONObject account : all(context)) {
+            if (isRefused(context, account.optString("email"))) continue;
             List<String> services = Arrays.asList(account.optString("services").split(","));
             boolean fits = true;
             for (int i = 0; features != null && i < features.length; i++) {
@@ -231,10 +230,9 @@ public final class Accounts {
             answer.putString("Error", "OK");
         } catch (GoogleKeys.Refused e) {
             Log.w(Setup.TAG, "Google refused a key: " + e.getMessage());
-            boolean ask = askToRepair(email);
-            // For the names that it knows YouTube needs our page. A name that it does not know only ends its request.
-            answer.putString("Error", ask ? e.getMessage() : "Refused");
-            if (ask) answer.putParcelable("userRecoveryIntent", SignIn.repair(app));
+            // A name that YouTube does not know only ends its request. For the others it would open a page for signing in.
+            answer.putString("Error", "Refused");
+            if (ENDED.contains(e.getMessage())) goOnWithout(email);
         } catch (IOException e) {
             Log.i(Setup.TAG, "no key this time: " + e);
             answer.putString("Error", "NetworkError");
@@ -242,18 +240,24 @@ public final class Accounts {
         return answer;
     }
 
-    /** True when YouTube shall ask the user now to sign in again. Our screen then finds here which account it is about. */
-    private static synchronized boolean askToRepair(String email) {
-        long now = SystemClock.elapsedRealtime();
-        if (now - askedToRepair < ASK_AGAIN_AFTER_MS) return false;
-        askedToRepair = now;
+    /**
+     * Google no longer accepts an account. YouTube would ask the user to sign in again at every video. Instead the
+     * app goes on without this account: it starts again once, signed out, with the video that was open.
+     */
+    private static synchronized void goOnWithout(String email) {
+        if (email == null || isRefused(app, email)) return;
         try {
             Safe.write(app, REFUSED, new JSONObject().put("email", email).put("dark", Utils.isDarkModeEnabled()));
-            return true;
+            Log.i(Setup.TAG, "going on without the account");
+            KeepPlaying.startAgainSoon(app);
         } catch (IOException | JSONException e) {
             Log.w(Setup.TAG, "could not remember the account", e);
-            return false;
         }
+    }
+
+    /** True when Google no longer accepts this account. It counts again as soon as the user signs in to it. */
+    private static boolean isRefused(Context context, String email) {
+        return email.equalsIgnoreCase(Safe.read(context, REFUSED).optString("email"));
     }
 
     /** Finds a short key that still works, or asks Google for a new one. Returns its "key" and "until". */

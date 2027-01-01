@@ -137,6 +137,7 @@ public final class Setup {
             if (own.getInt("version", 0) < VERSION) update(settings, own);
             BarChoice.apply(settings, own);
             Updates.look(context);
+            Faster.look(context);
         } catch (Throwable t) {
             // The app must start even if this fails.
             Log.e(TAG, "could not prepare the settings", t);

@@ -1,5 +1,6 @@
 package app.local.design;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.drawable.Drawable;
@@ -15,6 +16,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+
+import app.morphe.extension.shared.Utils;
 
 /**
  * The page "More" of the row at the top of Home: the downloads, further pages of YouTube, and YouTube's other apps.
@@ -58,6 +61,8 @@ final class MorePage extends ScrollView {
         Updates.look(context);
         String newer = Updates.ready(context);
         if (newer != null) update(newer);
+        Activity screen = Utils.getActivity();
+        if (screen != null && Faster.canHelp(context)) line("Make the app faster", "yt_outline_experimental_play_black_24", RED, () -> Faster.installAgain(screen));
         line("Downloads", "yt_outline_experimental_download_vd_theme_24", ink, () -> DownloadsPage.open(context));
         for (String[] page : PAGES) line(page[0], page[1], ink, () -> {
             leaving.run();

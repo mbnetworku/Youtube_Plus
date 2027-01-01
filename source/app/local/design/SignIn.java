@@ -72,11 +72,6 @@ public final class SignIn {
                 : screen(activity, SignInScreen.MICROG));
     }
 
-    /** The screen that asks to sign in again. Without any details, because YouTube opens it only then. */
-    static Intent repair(Context context) {
-        return new Intent().setClassName(context, SCREEN);
-    }
-
     /** The order to open our screen for a task, in the colours that the app has now. */
     private static Intent screen(Context context, String task) {
         return new Intent().setClassName(context, SCREEN).putExtra(SignInScreen.TASK, task)

@@ -19,7 +19,7 @@ import java.util.Scanner;
  */
 public final class Updates {
     /** The version of YouTube Plus itself. publish.ps1 checks that it is the version that is given to people. */
-    public static final String VERSION = "1.3";
+    public static final String VERSION = "1.4";
 
     private static final String NEWEST = "https://raw.githubusercontent.com/mbnetworku/Youtube_Plus/main/version.json";
     /** Opens when the app was built without the file with the address for downloading. */
