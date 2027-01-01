@@ -36,7 +36,7 @@ Each function has a comment that says what it does.
 ## From code to an update
 
 1. The scripts in `build` turn the code into `YouTube-Plus.apk` and the smaller `YouTube-Plus-32bit.apk` on the owner's PC.
-2. `publish.ps1` checks that the app is signed with the right key.
+2. The owner's PC checks that the app is signed with the right key.
 3. It sends the code and the app file to the owner's private repository.
 4. It sends the code and the new version number to the public repository.
 5. The app reads that number twice a day at most. When there is a newer version, it shows a red dot beside "More" and the line "Update ready". The file for this is `Updates`.

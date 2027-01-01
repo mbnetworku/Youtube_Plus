@@ -8,5 +8,5 @@ rm -rf addp; mkdir -p addp/assets/art-profile addp/assets/dexopt; cp new.prof ad
 "$BT/aapt.exe" remove ../newp.apk assets/art-profile/baseline.prof assets/dexopt/baseline.prof assets/dexopt/baseline.profm >/dev/null 2>&1 || true
 "$BT/aapt.exe" add -0 prof ../newp.apk assets/art-profile/baseline.prof assets/dexopt/baseline.prof assets/dexopt/baseline.profm >/dev/null; cd ..
 rm -f $OUT.apk; bash sign.sh newp.apk $OUT.apk
-# The same list as a separate file: install-on-phone.ps1 gives it to Android together with the app, so that every Android version uses it at once.
+# The same list as a separate file: given to Android together with the app, every Android version uses it at once.
 rm -rf dm; mkdir dm; cp new.prof dm/primary.prof; "$T/jdk-17/bin/jar" cfM list.dm -C dm primary.prof; cp list.dm $OUT.dm; ls -la $OUT.apk $OUT.dm

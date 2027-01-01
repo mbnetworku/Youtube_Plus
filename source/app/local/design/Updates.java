@@ -18,7 +18,7 @@ import java.util.Scanner;
  * or installs an app by itself: the line on the page "More" only opens the page for downloading.
  */
 public final class Updates {
-    /** The version of YouTube Plus itself. publish.ps1 checks that it is the version that is given to people. */
+    /** The version of YouTube Plus itself. Before publishing it is checked that it is the version that is given to people. */
     public static final String VERSION = "1.5";
 
     private static final String NEWEST = "https://raw.githubusercontent.com/mbnetworku/Youtube_Plus/main/version.json";

@@ -14,14 +14,14 @@ The app is the original `YouTube Morphe_21.40.166.apk` with a few code files exc
 
 ## Publish a new version
 
-Write the version into `Updates.java` and the news into `docs/NEWS.md`, build the app with the steps below, then run `.\publish.ps1 -Version 1.3 -Notes "What is new"`.
+Write the version into `Updates.java` and the news into `docs/NEWS.md`, build the app with the steps below, then publish it from the owner's PC.
 
 ## Steps
 
 Copy this folder to a place without spaces in its name, unzip `changed-code.zip` there, and copy the original app into it as `app.apk`. The tools are in `D:\Android\re2\tools`, the scripts run in Git Bash.
 
 1. `bash build2.sh all` compiles everything and signs the app. It stops with a message when a part has an error.
-2. `bash makelist.sh` puts the speed list in and signs again. This is the file to give away. It also writes the `.dm` file that `..\install-on-phone.ps1` needs.
+2. `bash makelist.sh` puts the speed list in and signs again. This is the file to give away. It also writes the speed list as a separate `.dm` file.
 3. `bash make32.sh ../YouTube-Plus-32bit.apk` makes the small file for 32-bit devices: without the 64-bit parts and without MicroG.
 
 After any change in the code all steps are needed: the speed list only fits exactly the code it was made for.
