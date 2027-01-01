@@ -12,6 +12,10 @@ The app is the original `YouTube Morphe_21.40.166.apk` with a few code files exc
 | Speed list by names | `merged.txt` (in the zip) | which functions Android should prepare at install |
 | How the code was changed | `how-it-was-changed` | the scripts that made most of the changes; helpful for a newer YouTube version, not needed for building |
 
+## Publish a new version
+
+Write the version into `Updates.java` and the news into `docs/NEWS.md`, build the app with the steps below, then run `.\publish.ps1 -Version 1.3 -Notes "What is new"`.
+
 ## Steps
 
 Copy this folder to a place without spaces in its name, unzip `changed-code.zip` there, and copy the original app into it as `app.apk`. The tools are in `D:\Android\re2\tools`, the scripts run in Git Bash.
