@@ -1,37 +1,29 @@
 <div align="center">
 
-# YouTube Plus
+<img src="pictures/banner.svg" width="100%" alt="YouTube Plus. Watch, save, enjoy.">
 
-**A clean glass design, downloads and sign-in for YouTube on Android.**
+**Android 10 or newer** · 32-bit and 64-bit · [What is new](CHANGELOG.md) · [How it works](docs/HOW-IT-WORKS.md)
 
-Source code · Android 10 or newer · 32-bit and 64-bit
+<br>
 
-[What is new](CHANGELOG.md) · [How it works](docs/HOW-IT-WORKS.md)
-
-<img src="pictures/downloads.png" width="240" alt="The Downloads page with two saved videos"> &nbsp;&nbsp; <img src="pictures/player.png" width="240" alt="A saved video playing without internet">
+<img src="pictures/downloads.png" width="230" alt="Saved videos in the app"> &nbsp; <img src="pictures/player.png" width="230" alt="A saved video playing without internet">
 
 </div>
 
-## What it adds
+## Features
 
-- **Downloads:** save a video or an MP3, then play, rename, share or delete it
-- **Glass design:** dark and white, with a floating bar at the bottom
-- **Mute button and background play**
-- **Google sign-in** without MicroG
-- **Your own look:** change the app icon, name, logo and bottom bar
+| | |
+| --- | --- |
+| ⬇️ **Save** | Videos and MP3, also to watch offline |
+| ✨ **Glass design** | Dark and white |
+| 🎧 **Background play** | And a mute button in the player |
+| 🎨 **Your style** | Change icon, name, logo and bottom bar |
+| 📱 **Works everywhere** | Phone, tablet, car radio, projector |
 
-## Where is the app file?
+## Get the app
 
-Not here. The finished app also contains YouTube's own code, which belongs to Google and may not be given out by us. This repository has only the parts that were added or changed.
+This page has the source code. The app file is only for invited people, because it also contains YouTube's own code.
 
-People who already have the app see new versions inside it: a red dot beside **More**, and the line **Update ready**.
+Already have it? A red dot beside **More** means a new version is ready.
 
-## Look at the code
-
-Start with [How it works](docs/HOW-IT-WORKS.md). It explains each folder and which file makes which part of the app.
-
-## Licence
-
-Built on [Morphe Patches](https://github.com/MorpheApp/morphe-patches) and changed, under the [GNU GPL 3](LICENSE). Their [notice](NOTICE) must stay with every copy. MP3 uses jump3r (LGPL), sign-in uses code from microG (Apache 2.0). The film in the pictures is *Caminandes 3: Llamigos* by the Blender Foundation (CC BY).
-
-This is not an official Morphe release. It is not made or checked by Morphe, YouTube or Google. YouTube, its name and its logo belong to Google.
+<div align="center"><sub>Not made by YouTube or Google · <a href="docs/LICENCES.md">Licence</a></sub></div>

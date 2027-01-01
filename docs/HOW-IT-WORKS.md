@@ -7,9 +7,9 @@ YouTube Plus is the YouTube app with some of its code changed and our own code a
 | Folder | What is inside |
 | --- | --- |
 | [`source/app/local/design`](../source/app/local/design) | Our own pages and buttons. **Start here** |
-| [`source/app/morphe`](../source/app/morphe) | Downloading videos, and changed parts of Morphe |
+| [`source/app/morphe`](../source/app/morphe) | Downloading videos, and changed parts of the base |
 | [`source/assets`](../source/assets) | Settings for the first start, and licences |
-| [`library/jump3r`](../library/jump3r) | Makes MP3 files (not ours, unchanged) |
+| [`library/jump3r`](../library/jump3r) | Makes MP3 files |
 | [`build`](../build) | The scripts that make the app file |
 | [`pictures`](../pictures) | Pictures for the start page |
 
