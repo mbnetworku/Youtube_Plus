@@ -1,0 +1,15 @@
+// tabs.js: puts our tabs into Home and our row over YouTube's row of tabs (app code part 9). Run once.
+const fs = require('fs');
+// Replaces one place in a file and stops when it is not there exactly once.
+function edit(file, from, to) { const t = fs.readFileSync(file, 'utf8'); const n = t.split(from).length - 1; if (n !== 1) throw new Error(file + ': found ' + n + ' times: ' + from.slice(0, 80)); fs.writeFileSync(file, t.replace(from, () => to)); console.log('ok', file); }
+const nl = '\r\n';
+// 1. The list of tabs of a page: keep the page's own object, then ask our code for the list. With our tabs the finger may swipe between them.
+edit('s9/akrm.smali', '    iget-object v0, v0, Lbfxn;->c:Lbaxu;', '    move-object v1, v0' + nl + nl + '    iget-object v0, v0, Lbfxn;->c:Lbaxu;');
+const filter = '    invoke-static {v0}, Lapp/morphe/extension/youtube/patches/ClassicSubscriptionsLayoutPatch;->filterBrowseTabs(Ljava/util/List;)Ljava/util/List;';
+const text = fs.readFileSync('s9/akrm.smali', 'utf8'); const at = text.indexOf(filter); const end = text.indexOf('move-result-object v0', at) + 'move-result-object v0'.length; if (at < 0 || end - at > 400) throw new Error('filter');
+fs.writeFileSync('s9/akrm.smali', text.slice(0, end) + nl + ['', '    invoke-static {v0}, Lapp/local/design/TopTabs;->addTabs(Ljava/util/List;)Ljava/util/List;', '', '    move-result-object v0', '', '    instance-of v2, v0, Lapp/local/design/TopTabs$Ours;', '', '    if-eqz v2, :local_tabs', '', '    const/4 v2, 0x0', '', '    iput-boolean v2, v1, Lbfxn;->f:Z', '', '    :local_tabs'].join(nl) + text.slice(end)); console.log('ok tabs');
+// 2. The rows at the top get their look: lay our row over YouTube's row.
+edit('s9/ppi.smali', '    invoke-virtual {v4}, Lpqw;->f()V', ['    invoke-virtual {v4}, Lpqw;->f()V', '', '    invoke-virtual {v4}, Lpqw;->m()Landroid/view/ViewGroup;', '', '    move-result-object v8', '', '    invoke-static {v8}, Lapp/local/design/TopRow;->attach(Landroid/view/View;)V'].join(nl));
+// 3. The small bridge from our code to YouTube's own way of reading an answer. Our code cannot name YouTube's classes itself.
+fs.mkdirSync('s9/app/local/design', { recursive: true });
+fs.writeFileSync('s9/app/local/design/Bridge.smali', ['.class public final Lapp/local/design/Bridge;', '.super Ljava/lang/Object;', '', '', '# Reads bytes as a piece of a YouTube answer, of the same type as the first one.', '.method public static parse(Lcom/google/protobuf/MessageLite;[B)Lcom/google/protobuf/MessageLite;', '    .locals 1', '', '    check-cast p0, Lbaxc;', '', '    invoke-static {}, Lcom/google/protobuf/ExtensionRegistryLite;->getGeneratedRegistry()Lcom/google/protobuf/ExtensionRegistryLite;', '', '    move-result-object v0', '', '    invoke-static {p0, p1, v0}, Lbaxc;->parseFrom(Lbaxc;[BLcom/google/protobuf/ExtensionRegistryLite;)Lbaxc;', '', '    move-result-object v0', '', '    check-cast v0, Lcom/google/protobuf/MessageLite;', '', '    return-object v0', '.end method', ''].join(nl)); console.log('ok bridge');
