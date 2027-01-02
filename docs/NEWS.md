@@ -1,5 +1,9 @@
 # What is new
 
+## 1.11 – 2 January 2027
+
+- A new version is seen much sooner: each time you open "More", and once an hour otherwise
+
 ## 1.10 – 2 January 2027
 
 - MicroG is no longer part of the app. The main app file is about 40 MB smaller
