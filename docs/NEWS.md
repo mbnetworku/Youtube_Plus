@@ -1,5 +1,11 @@
 # What is new
 
+## 1.9 – 2 January 2027
+
+- Downloads no longer get stuck when YouTube sends empty answers
+- Safer on Android 12 and older: other apps cannot send messages to this app
+- The sign-in page opens protected connections only
+
 ## 1.8 – 2 January 2027
 
 - Updates follow one fixed link. When the page of the app moves, the app finds the new page by itself
