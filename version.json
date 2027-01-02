@@ -1,4 +1,4 @@
 {
-  "version": "1.9",
-  "news": "Downloads no longer get stuck when YouTube sends empty answers. Safer on Android 12 and older: other apps cannot send messages to this app. The sign-in page opens protected connections only."
+  "version": "1.10",
+  "news": "MicroG is no longer part of the app. The main app file is about 40 MB smaller. You sign in inside the app. If you signed in with MicroG before, please sign in once again."
 }
