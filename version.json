@@ -1,4 +1,4 @@
 {
-  "news": "Updates follow one fixed link. When the page of the app moves, the app finds the new page by itself.",
-  "version": "1.8"
+  "version": "1.9",
+  "news": "Downloads no longer get stuck when YouTube sends empty answers. Safer on Android 12 and older: other apps cannot send messages to this app. The sign-in page opens protected connections only."
 }
