@@ -1,24 +1,36 @@
 <div align="center">
 
-<img src="pictures/banner.svg" width="100%" alt="YouTube Plus. Watch, save, enjoy.">
+<img src="pictures/hero.png" width="100%" alt="YouTube Plus. Save videos, MP3 and Shorts. No account needed.">
 
 [![Download the code](pictures/download-code.svg)](../../releases/latest/download/YouTube-Plus-code.zip)
 
-**Version 1.5** · Android 10 or newer · phone, tablet, car, projector
+**Version 1.6** · Android 10 or newer
 
-This button gives the newest code as a ZIP file. The finished app is not on this page.
+The button gives the newest code as a ZIP file. The finished app is not on this page.
 
-## Save a video or MP3
+## Save a video in three steps
 
-| 1. Tap the arrow | 2. Choose the size | 3. Watch offline |
-| :---: | :---: | :---: |
-| <img src="pictures/step-1-tap.png" width="250" alt="The arrow under the video"> | <img src="pictures/step-2-choose.png" width="250" alt="Video sizes and MP3"> | <img src="pictures/step-3-watch.png" width="250" alt="The saved video in Downloads"> |
+<img src="pictures/steps.png" width="100%" alt="1. Tap the arrow under the video. 2. Choose the size, video or MP3. 3. Hide the window and watch on.">
 
-## More in the app
+## Shorts
 
-| Plays without internet | Tells you about updates | Your own icon |
-| :---: | :---: | :---: |
-| <img src="pictures/player.png" width="210" alt="A saved video playing"> | <img src="pictures/update.png" width="210" alt="The line Update ready on the page More"> | <img src="pictures/icons.png" width="210" alt="Nine icons to choose from"> |
+<img src="pictures/shorts.png" width="100%" alt="The Download button on a Short, and the small window with the sizes">
+
+## Watch without internet
+
+<img src="pictures/offline.png" width="100%" alt="The page with all saved files, and a saved video playing">
+
+## In the car
+
+<img src="pictures/car.png" width="100%" alt="The app on a wide car screen">
+
+## Updates
+
+<img src="pictures/update.png" width="100%" alt="The message that a new version is ready, and the line on the page More">
+
+## Your own icon
+
+<img src="pictures/icons.png" width="420" alt="Nine icons to choose from">
 
 <sub>[What is new](docs/NEWS.md) · [How it works](docs/HOW-IT-WORKS.md) · [Licence](docs/licence/README.md) · Not made by YouTube or Google</sub>
 

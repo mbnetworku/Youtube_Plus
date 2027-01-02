@@ -15,7 +15,7 @@ public final class Setup {
     /** Our own small settings file, apart from the app's settings. */
     static final String OWN_FILE = "local_design";
     /** Raise this number when options are added below, so that an update switches them on too. */
-    private static final int VERSION = 7;
+    private static final int VERSION = 8;
 
     /** Options to switch on or off. */
     private static final Object[][] SWITCHES = {
@@ -39,9 +39,9 @@ public final class Setup {
             // Shorts: colours of the video behind the bars, and only the buttons of the picture.
             {"morphe_shorts_ambient_mode", true},
             {"morphe_shorts_clear_screen_button", false},
-            // The Download button under the player. In Shorts it is in the menu, so that no more buttons stand on the video.
+            // The Download button under the player, and above the heart in Shorts.
             {"morphe_hide_download_button", false},
-            {"morphe_shorts_download_action_button", false},
+            {"morphe_shorts_download_action_button", true},
             {"morphe_hide_shorts_subscribe_button", false},
             // Videos over normal web connections: some networks slow the other kind (QUIC) down.
             {"morphe_disable_quic_protocol", true},
@@ -102,6 +102,7 @@ public final class Setup {
             {"morphe_hide_subscriptions_button", true, false},
             {"morphe_hide_download_button", true, false},
             {"morphe_refresh_indicator_glass", true, false},
+            {"morphe_shorts_download_action_button", false, true},
     };
 
     private Setup() {
@@ -175,6 +176,7 @@ public final class Setup {
         try {
             ShortsLine.attach(activity);
             KeepPlaying.watch();
+            UpdateNote.soon(activity);
         } catch (Throwable t) {
             Log.e(TAG, "attach failed", t);
         }

@@ -151,8 +151,8 @@ public final class DownloadService extends Service {
         Intent stop = new Intent(this, DownloadService.class).setAction(STOP);
         Notification.Builder builder = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(android.R.drawable.stat_sys_download)
-                .setContentTitle(jobs.size() == 1 ? jobs.get(0).title : jobs.size() + " downloads")
-                .setContentText(jobs.size() == 1 ? words(jobs.get(0)) : Math.round(all * 100) + " %")
+                .setContentTitle(Math.round(all * 100) + " % · " + (jobs.size() == 1 ? jobs.get(0).title : jobs.size() + " downloads"))
+                .setContentText(jobs.size() == 1 ? words(jobs.get(0)) : "Tap to see them")
                 .setProgress(1000, Math.round(all * 1000), false)
                 .setContentIntent(PendingIntent.getActivity(this, 0, DownloadsPage.intent(this), PendingIntent.FLAG_IMMUTABLE))
                 .addAction(new Notification.Action.Builder(null, "Stop", PendingIntent.getService(this, 1, stop, PendingIntent.FLAG_IMMUTABLE)).build())

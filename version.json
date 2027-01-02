@@ -1,4 +1,4 @@
 {
-  "news": "A light app file of its own for 32-bit devices (car radios, projectors, older phones): 115 MB instead of 192 MB, with less to do for weak chips. Prepares itself sooner after the install on Android 10 and 11.",
-  "version": "1.5"
+  "version": "1.6",
+  "news": "Download button on Shorts. Smaller download window with a Hide button, and the progress in the notifications. A message when a new version is ready: Update or Later."
 }

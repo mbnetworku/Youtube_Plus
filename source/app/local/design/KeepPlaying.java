@@ -105,6 +105,12 @@ public final class KeepPlaying {
         change("YouTube refused the pass");
     }
 
+    /** True while the page of a video is open, large or over the whole screen. */
+    static boolean isVideoPage() {
+        String player = PlayerType.getCurrent().name();
+        return player.startsWith("WATCH_WHILE") && !player.contains("MINIMIZED");
+    }
+
     /**
      * Asked before a muted preview on Home takes its next step. While a video page is open the answer
      * is no: the app has only one player, so the preview would take it away from the video, which then
@@ -112,8 +118,7 @@ public final class KeepPlaying {
      * On devices with a 32-bit system there are no previews at all: they make scrolling slow.
      */
     public static boolean previewAllowed() {
-        String player = PlayerType.getCurrent().name();
-        boolean videoPage = player.startsWith("WATCH_WHILE") && !player.contains("MINIMIZED");
+        boolean videoPage = isVideoPage();
         if (videoPage) Log.i(Setup.TAG, "no preview, a video page is open");
         return !videoPage && !Light.isOn() && DisableAutoFeedRefreshPatch.allowInlinePlayback();
     }

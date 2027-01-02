@@ -1,5 +1,12 @@
 # What is new
 
+## 1.6 – 1 January 2027
+
+- Download button on every Short
+- The download window is much smaller: all sizes stand in small fields
+- The button "Hide" closes the window. The download goes on, and the notifications show how far it is
+- A message when a newer version is ready: "Update" or "Later". Afterwards you find it on the page More
+
 ## 1.5 – 1 January 2027
 
 - A light app file of its own for 32-bit devices: car radios, projectors and older phones. It is much smaller

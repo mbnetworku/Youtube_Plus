@@ -14,12 +14,12 @@ import java.util.Scanner;
 
 /**
  * Knows whether there is a newer version of YouTube Plus. Twice a day at most it reads one small public text file
- * with the newest version and what is new in it. It sends nothing about the user, shows no window, and never loads
- * or installs an app by itself: the line on the page "More" only opens the page for downloading.
+ * with the newest version and what is new in it. It sends nothing about the user, and never loads or installs an
+ * app by itself: the message (see UpdateNote) and the line on the page "More" only let the browser load the file.
  */
 public final class Updates {
     /** The version of YouTube Plus itself. Before publishing it is checked that it is the version that is given to people. */
-    public static final String VERSION = "1.5";
+    public static final String VERSION = "1.6";
 
     private static final String NEWEST = "https://raw.githubusercontent.com/mbnetworku/Youtube_Plus/main/version.json";
     /** Opens when the app was built without the file with the address for downloading. */
@@ -47,6 +47,7 @@ public final class Updates {
             try {
                 Thread.sleep(WAIT_MS);
                 read(own);
+                UpdateNote.soon(context);
             } catch (Exception e) {
                 // Without internet it looks again at the next start.
                 Log.i(Setup.TAG, "could not look for a newer version: " + e);

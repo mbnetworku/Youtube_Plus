@@ -2,6 +2,7 @@ package app.local.design;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.NotificationManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -9,6 +10,7 @@ import android.content.res.ColorStateList;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
@@ -50,7 +52,7 @@ public final class DownloadSheet {
     private boolean opened;
     private SaveOffer offer;
     private LinearLayout lines;
-    private ChoiceGroup<SaveOffer.Choice> sizes;
+    private SizeChips sizes;
     private boolean soundSide;
     private int language;
 
@@ -81,6 +83,10 @@ public final class DownloadSheet {
         own = activity.getSharedPreferences(Setup.OWN_FILE, Context.MODE_PRIVATE);
         LinearLayout sheet = SheetBottomDialog.createMainLayout(activity);
         title = SheetBottomDialog.createTitle(activity, "Download");
+        title.setTextSize(15);
+        title.setSingleLine();
+        title.setPadding(dp(18), title.getPaddingTop(), dp(18), title.getPaddingBottom());
+        title.setEllipsize(TextUtils.TruncateAt.END);
         sheet.addView(title);
         body = new LinearLayout(activity);
         body.setOrientation(LinearLayout.VERTICAL);
@@ -138,7 +144,7 @@ public final class DownloadSheet {
             main.post(() -> {
                 if (isGone()) return;
                 offer = given;
-                if (given == null) showProblem(Utils.isNetworkConnected() ? "YouTube does not give this video for saving. Live videos and films cannot be saved." : "There is no internet.");
+                if (given == null) showProblem(Utils.isNetworkConnected() ? "The sizes did not come. Try again in a moment. Live videos and films cannot be saved." : "There is no internet.");
                 else choose();
             });
         }, "download sizes").start();
@@ -157,8 +163,8 @@ public final class DownloadSheet {
         title.setText(offer.title);
         soundSide = offer.videos.isEmpty() || own.getBoolean(SOUND_SIDE, false) && !offer.sounds.isEmpty();
         if (!offer.videos.isEmpty() && !offer.sounds.isEmpty()) {
-            LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(-1, dp(44));
-            place.bottomMargin = dp(8);
+            LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(-1, dp(38));
+            place.bottomMargin = dp(6);
             body.addView(new SlideSwitch(activity, soundSide ? 1 : 0, number -> {
                 soundSide = number == 1;
                 fillLines();
@@ -169,22 +175,33 @@ public final class DownloadSheet {
         SheetBottomDialog.addScrollableContent(body, lines);
         fillLines();
         addButtons(CustomDialog.createAccentButton(activity, "Download", this::start));
-        addText("Only save what you are allowed to keep.", 12, 8);
+        addText("Only save what you are allowed to keep.", 11, 4);
     }
 
     /** Fills the list with the sizes of the video or of the MP3, and with the languages when there are several. */
     private void fillLines() {
         lines.removeAllViews();
         List<SaveOffer.Choice> choices = soundSide ? offer.sounds : offer.videos;
-        sizes = ChoiceGroup.list(activity, choice -> {
-        });
-        sizes.setOptions(choices, choice -> choice.name);
-        for (SaveOffer.Choice choice : choices) sizes.setSummary(choice, choice.detail);
-        sizes.setChecked(lastTime(choices));
-        lines.addView(sizes.getView());
+        sizes = new SizeChips(activity, choices, lastTime(choices));
+        lines.addView(sizes);
         if (offer.languages.size() < 2) return;
-        lines.addView(CustomDialog.createSectionTitle(activity, "Language of the sound"));
-        ChoiceGroup<Integer> languages = ChoiceGroup.list(activity, number -> language = number);
+        // One small line. The whole list of languages only comes after a tap on it.
+        TextView line = CustomDialog.createSecondaryText(activity, "Sound: " + offer.languages.get(language) + "  ›", 13);
+        line.setGravity(Gravity.CENTER);
+        line.setPadding(0, dp(12), 0, dp(6));
+        line.setOnClickListener(view -> chooseLanguage());
+        lines.addView(line);
+    }
+
+    /** Shows the languages of the sound in place of the sizes. After a tap on one the sizes come back. */
+    private void chooseLanguage() {
+        SaveOffer.Choice size = sizes.chosen();
+        lines.removeAllViews();
+        ChoiceGroup<Integer> languages = ChoiceGroup.list(activity, number -> {
+            language = number;
+            fillLines();
+            sizes.choose(size);
+        });
         List<Integer> numbers = new ArrayList<>();
         for (int i = 0; i < offer.languages.size(); i++) numbers.add(i);
         languages.setOptions(numbers, number -> offer.languages.get(number));
@@ -201,7 +218,7 @@ public final class DownloadSheet {
 
     /** The Download button: remembers the choice and starts. */
     private void start() {
-        SaveOffer.Choice choice = sizes.getChecked();
+        SaveOffer.Choice choice = sizes.chosen();
         if (choice == null) return;
         own.edit().putBoolean(SOUND_SIDE, soundSide).putInt(soundSide ? STRENGTH : HEIGHT, choice.size).apply();
         askForNotifications();
@@ -222,12 +239,13 @@ public final class DownloadSheet {
     private void follow(SaveJob job) {
         body.removeAllViews();
         title.setText(job.title);
-        TextView words = addText("", 14, 8);
+        TextView words = addText("", 13, 4);
         ProgressLine line = new ProgressLine(activity);
         body.addView(line, new LinearLayout.LayoutParams(-1, dp(6)));
-        View hint = addText("You can close this. The download goes on.", 12, 12);
-        addButtons(CustomDialog.createButton(activity, "Stop", job::stop), CustomDialog.createAccentButton(activity, "Close", window::dismiss));
-        addLinkToAll();
+        // "Hide" only closes this window. The download goes on, and the notification shows how far it is.
+        boolean told = activity.getSystemService(NotificationManager.class).areNotificationsEnabled();
+        View hint = addText(told ? "Hide this and watch on. You see the progress in the notifications." : "Hide this and watch on. You see the progress on the page Downloads.", 11, 6);
+        addButtons(CustomDialog.createButton(activity, "Stop", job::stop), CustomDialog.createAccentButton(activity, "Hide", window::dismiss));
         new Runnable() {
             /** Looks at the download four times a second while the sheet is open. */
             @Override public void run() {
