@@ -1,5 +1,9 @@
 # What is new
 
+## 1.8 – 2 January 2027
+
+- Updates follow one fixed link. When the page of the app moves, the app finds the new page by itself
+
 ## 1.7 – 2 January 2027
 
 - The app and its updates now come from the page github.com/mbnetworku/Youtube_Plus
