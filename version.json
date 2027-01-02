@@ -1,4 +1,4 @@
 {
-  "news": "A new version is seen much sooner: each time you open \"More\", and once an hour otherwise.",
-  "version": "1.11"
+  "version": "1.12",
+  "news": "The app looks for a new version every 3 hours, and each time you open \"More\"."
 }
