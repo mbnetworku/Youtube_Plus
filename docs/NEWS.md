@@ -1,5 +1,9 @@
 # What is new
 
+## 1.7 – 2 January 2027
+
+- The app and its updates now come from the page github.com/mbnetworku/Youtube_Plus
+
 ## 1.6 – 1 January 2027
 
 - Download button on every Short

@@ -2,11 +2,19 @@
 
 <img src="pictures/hero.png" width="100%" alt="YouTube Plus. Save videos, MP3 and Shorts. No account needed.">
 
-[![Download the code](pictures/download-code.svg)](../../releases/latest/download/YouTube-Plus-code.zip)
+[![Download YouTube Plus](pictures/download.svg)](../../releases/latest/download/YouTube-Plus.apk)
+[![Light version, 32-bit](pictures/download-32bit.svg)](../../releases/latest/download/YouTube-Plus-32bit.apk)
 
-**Version 1.6** · Android 10 or newer
+**Version 1.7** · Android 10 or newer
 
-The button gives the newest code as a ZIP file. The finished app is not on this page.
+## Which button is mine?
+
+| Red button | Grey button |
+| :---: | :---: |
+| Phones and tablets | Car radios, projectors, older devices |
+| 64-bit | 32-bit, light and fast |
+
+Tap the button, open the file, allow the install. That is all.
 
 ## Save a video in three steps
 
@@ -32,6 +40,6 @@ The button gives the newest code as a ZIP file. The finished app is not on this 
 
 <img src="pictures/icons.png" width="420" alt="Nine icons to choose from">
 
-<sub>[What is new](docs/NEWS.md) · [How it works](docs/HOW-IT-WORKS.md) · [Licence](docs/licence/README.md) · Not made by YouTube or Google</sub>
+<sub>[What is new](docs/NEWS.md) · [Licence](docs/licence/README.md) · Not made by YouTube or Google</sub>
 
 </div>

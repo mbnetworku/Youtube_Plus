@@ -1,3 +1,0 @@
-// Takes two calls out again that are no longer needed: the restart after the first settings, and the note about a MicroG without a pass.
-const fs = require('fs');
-for (const [f, c] of [['s15/app/morphe/extension/shared/patches/InitializationPatch.smali', '    invoke-static {}, Lapp/local/design/KeepPlaying;->firstSettingsArrived()V\n\n'], ['s12/app/morphe/extension/shared/spoof/MicroGStreamSpoofingPatch.smali', '    invoke-static {}, Lapp/local/design/KeepPlaying;->noPass()V\n']]) { const t = fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'); if (t.split(c).length !== 2) throw new Error(f); fs.writeFileSync(f, t.replace(c, '')); console.log('ok', f.split('/').pop()); }

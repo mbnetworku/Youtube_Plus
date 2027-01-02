@@ -1,7 +1,0 @@
-// manifestname.js MANIFEST: gives the app's manifest the new inner name, and the app itself the new visible name. Run once.
-const fs = require("fs"), f = process.argv[2], d = fs.readFileSync(f), a = Buffer.from("app.morphe.android.youtube", "utf16le"), b = Buffer.from("app.ytplus.android.youtube", "utf16le"); let i = -1, n = 0; while ((i = d.indexOf(a, i + 1)) >= 0) { b.copy(d, i); n++; } console.log("names", n);
-// Walks through the elements to the one of the app, and lets its label point to the other text.
-let p = 8, done = 0; const strings = 8, text = k => { const at = strings + d.readUInt32LE(strings + 20) + d.readUInt32LE(strings + 28 + k * 4); return d.toString("utf16le", at + 2, at + 2 + d.readUInt16LE(at) * 2); };
-if (d.readUInt32LE(strings + 16) & 0x100) throw new Error("other texts");
-while (p < d.length) { const kind = d.readUInt16LE(p), size = d.readUInt32LE(p + 4); if (kind === 0x102 && text(d.readUInt32LE(p + 20)) === "application") { const at = p + 16 + d.readUInt16LE(p + 24), step = d.readUInt16LE(p + 26), count = d.readUInt16LE(p + 28); for (let k = 0; k < count; k++) { const q = at + k * step; if (text(d.readUInt32LE(q + 4)) === "label" && d.readUInt32LE(q + 16) === 0x7f1415ae) { d.writeUInt32LE(0x7f1401bb, q + 16); done++; } } } p += size; }
-if (n < 9 || done !== 1) throw new Error("names " + n + ", labels " + done); fs.writeFileSync(f, d); console.log("label of the app changed");
