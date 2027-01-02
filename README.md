@@ -5,7 +5,7 @@
 [![Download YouTube Plus](pictures/download.svg)](../../releases/latest/download/YouTube-Plus.apk)
 [![Light version, 32-bit](pictures/download-32bit.svg)](../../releases/latest/download/YouTube-Plus-32bit.apk)
 
-**Version 1.12** · Android 10 or newer
+**Version 1.13** · Android 10 or newer
 
 ## Which button is mine?
 
@@ -35,6 +35,8 @@ Tap the button, open the file, allow the install. That is all.
 ## Updates
 
 <img src="pictures/update.png" width="100%" alt="The message that a new version is ready, and the line on the page More">
+
+<img src="pictures/how-to-update.png" width="100%" alt="How to update: Profile, gear, YouTube Plus Settings, App update">
 
 ## Your own icon
 

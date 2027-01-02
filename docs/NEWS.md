@@ -1,5 +1,9 @@
 # What is new
 
+## 1.13 – 2 January 2027
+
+- A new line "App update" at the top of the YouTube Plus settings: tap to check and to download
+
 ## 1.12 – 2 January 2027
 
 - The app looks for a new version every 3 hours, and each time you open "More"
