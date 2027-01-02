@@ -1,5 +1,10 @@
 # What is new
 
+## 1.14 – 2 January 2027
+
+- Double tap on a video: a red bubble on the time line shows how far it jumped
+- A new switch in the YouTube Plus settings: separate Video and MP3 buttons, each with an explanation, when you tap Download
+
 ## 1.13 – 2 January 2027
 
 - A new line "App update" at the top of the YouTube Plus settings: tap to check and to download
