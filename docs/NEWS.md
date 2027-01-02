@@ -1,5 +1,10 @@
 # What is new
 
+## 1.10 – 2 January 2027
+
+- MicroG is no longer part of the app. The main app file is about 40 MB smaller
+- You sign in inside the app. If you signed in with MicroG before, please sign in once again
+
 ## 1.9 – 2 January 2027
 
 - Downloads no longer get stuck when YouTube sends empty answers

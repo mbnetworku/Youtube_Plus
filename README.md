@@ -5,7 +5,7 @@
 [![Download YouTube Plus](pictures/download.svg)](../../releases/latest/download/YouTube-Plus.apk)
 [![Light version, 32-bit](pictures/download-32bit.svg)](../../releases/latest/download/YouTube-Plus-32bit.apk)
 
-**Version 1.9** · Android 10 or newer
+**Version 1.10** · Android 10 or newer
 
 ## Which button is mine?
 
