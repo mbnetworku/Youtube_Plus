@@ -1,4 +1,4 @@
 {
-  "version": "1.10",
-  "news": "MicroG is no longer part of the app. The main app file is about 40 MB smaller. You sign in inside the app. If you signed in with MicroG before, please sign in once again."
+  "news": "A new version is seen much sooner: each time you open \"More\", and once an hour otherwise.",
+  "version": "1.11"
 }
