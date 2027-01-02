@@ -1,5 +1,9 @@
 # What is new
 
+## 1.12 – 2 January 2027
+
+- The app looks for a new version every 3 hours, and each time you open "More"
+
 ## 1.11 – 2 January 2027
 
 - A new version is seen much sooner: each time you open "More", and once an hour otherwise
